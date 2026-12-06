@@ -234,7 +234,7 @@ helpers.bind(mainMod .. " + SHIFT + F",      "Launch or focus File Manager",    
 helpers.bind(mainMod .. " + SHIFT + A",      "Launch or focus LazyGit",             helpers.launch_or_focus("lazygit", launchPrefix .. helpers.terminal_cmd("lazygit", { class = "lazygit" })))
 helpers.bind(mainMod .. " + SHIFT + D",      "Launch or focus LazyDocker",          helpers.launch_or_focus("lazydocker", launchPrefix .. helpers.terminal_cmd("lazydocker", { class = "lazydocker" })))
 helpers.bind(mainMod .. " + SHIFT + N",      "Launch or focus Notes (Neovim)",      helpers.launch_or_focus("notes", launchPrefix .. helpers.terminal_cmd("nvim ~/Documents/Notes", { class = "notes" })))
-helpers.bind(mainMod .. " + SHIFT + Y",      "Launch or focus YouTube Webapp",      helpers.launch_or_focus("YouTube", launchPrefix .. "gtk-launch YouTube.desktop"))
+helpers.bind(mainMod .. " + SHIFT + Y",      "Launch or focus Stream Tube",         helpers.launch_or_focus("streamtube", launchPrefix .. "streamtube"))
 helpers.bind(mainMod .. " + SHIFT + U",      "Launch or focus Yazi",                helpers.launch_or_focus("yazi", launchPrefix .. helpers.terminal_cmd("yazi", { class = "yazi" })))
 helpers.bind(mainMod .. " + SHIFT + M",      "Toggle Quick Spotify",                hl.dsp.exec_cmd(homeDir .. "/.local/bin/quick-spotify toggle"))
 helpers.bind(mainMod .. " + CONTROL + ALT + M", "Toggle Quick Spotify Mini Player", hl.dsp.exec_cmd(homeDir .. "/.local/bin/quick-spotify mini"))

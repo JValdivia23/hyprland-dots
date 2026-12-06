@@ -67,7 +67,7 @@ The modifier key `SUPER` (Windows/Command key) is denoted as **`SUPER`**.
 | `SUPER` + `SHIFT` + `A` | `lazygit` | Focuses active LazyGit TUI or launches |
 | `SUPER` + `SHIFT` + `D` | `lazydocker` | Focuses active LazyDocker TUI or launches |
 | `SUPER` + `SHIFT` + `N` | `nvim ~/Documents/Notes` | Focuses active Notes session or launches |
-| `SUPER` + `SHIFT` + `Y` | YouTube Webapp | Focuses active YouTube window or launches |
+| `SUPER` + `SHIFT` + `Y` | `streamtube` | Focuses active Stream Tube window or launches |
 | `SUPER` + `SHIFT` + `U` | `yazi` | Focuses active Yazi TUI or launches |
 | `SUPER` + `SHIFT` + `M` | `quick-spotify` | Toggles Quick Spotify full player (`JValdivia23/Quick-Spotify`, ~60 MB RAM) |
 | `SUPER` + `CONTROL` + `ALT` + `M` | `quick-spotify mini` | Toggles Quick Spotify dropdown mini-player on focused monitor |

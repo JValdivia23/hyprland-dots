@@ -2,6 +2,28 @@
 
 Every system change, config edit, package install, and fix. Most recent first.
 
+## 2026-12-05
+
+| Time | What | Why | Files Touched |
+|------|------|-----|---------------|
+| 23:29 | Updated `SUPER + SHIFT + Y` universal keybinding (`core/binds.lua`) to launch/focus `Stream Tube` | Switched `SUPER + SHIFT + Y` from `gtk-launch YouTube.desktop` (Brave Origin webapp, class `YouTube`) to `helpers.launch_or_focus("streamtube", launchPrefix .. "streamtube")` (verified live window class `streamtube` via `hyprctl clients` and `~/.local/bin` in `systemd --user` PATH). Reloaded Hyprland and verified zero config errors. | `~/dev/dotfiles/core/.config/hypr/config/binds.lua`, `~/.gemini/antigravity-cli/skills/system-personalization/references/{keybindings.md,changelog.md}` |
+| 23:25 | Installed `Stream Tube` `v1.0.5` (native Rust/GPUI + `libmpv` YouTube client) to `~/.local/` | User requested installing `Avaneesh-Inamdar/Stream-Tube-Desktop` (`v1.0.5`, Linux x86_64 tarball, SHA-256 verified, all shared libs including `libmpv.so.2` resolved). Installed binary to `~/.local/bin/streamtube`, icon to `~/.local/share/icons/hicolor/256x256/apps/streamtube.png`, `.desktop` entry to `~/.local/share/applications/streamtube.desktop`, and registered `x-scheme-handler/streamtube`. | `~/.local/bin/streamtube`, `~/.local/share/applications/streamtube.desktop`, `~/.local/share/icons/hicolor/256x256/apps/streamtube.png`, `~/.gemini/antigravity-cli/skills/system-personalization/references/changelog.md` |
+| 19:26 | Configured `tubetui` to use Zen Browser YouTube session cookies | Updated `[session].browser` in `~/.config/tubetui/config.toml` from `chrome+GNOMEKEYRING:Default` to `firefox:/home/jairo/.zen/Profiles/80a9d579.Default (release)` (`yt-dlp --cookies-from-browser` syntax) after verifying `yt-dlp` extracts valid YouTube auth cookies from Zen's Firefox-format `cookies.sqlite`. | `~/.config/tubetui/config.toml`, `~/.gemini/antigravity-cli/skills/system-personalization/references/changelog.md` |
+| 19:22 | Installed `tubetui` `v0.8.8` prebuilt binary to `~/.local/bin/tubetui` | User wanted to try `polblancoo/tubetui` (Rust `ratatui` YouTube TUI) without sudo/system packages. Downloaded official `v0.8.8` Linux x86_64 release tarball, verified SHA-256 checksum, and installed executable to `~/.local/bin/tubetui`. Existing dependencies (`mpv 0.42.0`, `yt-dlp 2026.10.26`, `ffmpeg`, `deno`) were already present. | `~/.local/bin/tubetui`, `~/.gemini/antigravity-cli/skills/system-personalization/references/changelog.md` |
+
+## 2026-12-02
+
+| Time | What | Why | Files Touched |
+|------|------|-----|---------------|
+| 17:10 | Configured Zotero Linked Attachment Base Directory and ZotMoov (`1.2.34`) preferences for OneDrive PDFs | Set `extensions.zotero.baseAttachmentPath` and `extensions.zotmoov.dst_dir` to `/home/jairo/OneDrive/Zotero PDFs` (keeping `/home/jairo/Zotero` local to avoid SQLite corruption), configured ZotMoov (`move`, auto-move on, `pdf` only, subdir off, delete external linked files off) in `~/.zotero/zotero/xozjdawn.default/prefs.js`, and downloaded compatible `zotmoov-1.2.34-fx.xpi` (`strict_max_version: 10.*`) to `~/Downloads/` for plugin installation. | `~/.zotero/zotero/xozjdawn.default/prefs.js`, `~/Downloads/zotmoov-1.2.34-fx.xpi`, `~/dev/dotfiles/agents/.agents/skills/system-personalization/references/changelog.md` |
+| 16:49 | Installed native `zotero` (`10.0.8-1`, `cachyos` repo) on `cachyos-obsidian` | Installed native Linux x86_64 Zotero desktop client via `sudo pacman -S --needed zotero` (runs natively on Wayland using the existing `MOZ_ENABLE_WAYLAND=1` & `GDK_BACKEND=wayland,x11,*` environment variables in `profile/environment.lua`). Verified `/usr/bin/zotero` and `/usr/share/applications/zotero.desktop`. | System package (`cachyos/zotero`), `~/dev/dotfiles/agents/.agents/skills/system-personalization/references/changelog.md` |
+
+## 2026-11-28
+
+| Time | What | Why | Files Touched |
+|------|------|-----|---------------|
+| 18:34 | Migrated `~/.config/yazi/` (`yazi.toml`, `keymap.toml`, `theme.toml`) to minimal Yazi `26.9.1` overrides and upgraded plugins (`smart-enter`, `full-border`) | Full copies of legacy Yazi `25.2` presets broke under Yazi `26.9.1`'s strict config validation (`"$schema"` rejected with `must be 1-20 characters in kebab-case`, `[open]`/`[plugin]`/`[filetype]` `name` -> `url`, `[plugin].fetchers` missing `group`, `[status]` `sep_left`/`sep_right` array -> `{ open, close }`, `[mgr]` tab/hovered styling moved to `[tabs]`/`[indicator]`), and pinned plugins (`0725851`) called removed `ya.manager_emit()`. Backed up original dir to `~/.config/yazi.bak/`, trimmed configs to minimal user overrides (dropping stale preset copies and `z0mbi3` goto paths while keeping custom `[mgr]`/`[preview]`/`theme.toml` colors/`init.lua` header and `smart-enter` `l`/`<Right>` bindings), upgraded plugins via `ya pkg upgrade --discard` to `1ef5fe0`, and verified full TUI launch, rounded borders, `user@host` header, `smart-enter`, and clean `RC=0` exit with zero `yazi.log` warnings/errors. | `~/.config/yazi/{yazi.toml,keymap.toml,theme.toml,package.toml,plugins/*}`, `~/.config/yazi.bak/`, `~/dev/dotfiles/agents/.agents/skills/system-personalization/references/{changelog.md,config-paths.md,gotchas/yazi.md}` |
+
 ## 2026-11-25
 
 | Time | What | Why | Files Touched |
