@@ -1,0 +1,107 @@
+#!/usr/bin/env bash
+# Install or update Stream Tube (Avaneesh-Inamdar/Stream-Tube-Desktop) to ~/.local/
+# Usage: streamtube-update [--force]
+set -euo pipefail
+
+REPO="Avaneesh-Inamdar/Stream-Tube-Desktop"
+BIN_DIR="${HOME}/.local/bin"
+DATA_DIR="${XDG_DATA_HOME:-${HOME}/.local/share}"
+APPS_DIR="${DATA_DIR}/applications"
+ICONS_DIR="${DATA_DIR}/icons/hicolor/256x256/apps"
+STATE_DIR="${DATA_DIR}/StreamTube"
+VERSION_FILE="${STATE_DIR}/.installed-version"
+
+FORCE=0
+if [[ "${1:-}" == "--force" || "${1:-}" == "-f" ]]; then
+    FORCE=1
+elif [[ "${1:-}" == "--help" || "${1:-}" == "-h" ]]; then
+    echo "Usage: streamtube-update [--force]"
+    echo "Downloads, SHA-256 verifies, and installs the latest Linux x86_64 Stream Tube release."
+    exit 0
+fi
+
+for cmd in curl jq tar sha256sum install; do
+    if ! command -v "$cmd" >/dev/null 2>&1; then
+        echo "Error: missing required command '$cmd'" >&2
+        exit 1
+    fi
+done
+
+echo "Checking latest Stream Tube release..."
+REL_JSON="$(curl -fsSL "https://api.github.com/repos/${REPO}/releases/latest")"
+TAG="$(jq -r '.tag_name // empty' <<< "$REL_JSON")"
+if [[ -z "$TAG" ]]; then
+    echo "Error: could not determine latest release tag from GitHub." >&2
+    exit 1
+fi
+
+CURRENT="none"
+if [[ -x "${BIN_DIR}/streamtube" && -f "$VERSION_FILE" ]]; then
+    CURRENT="$(cat "$VERSION_FILE")"
+fi
+
+if [[ "$FORCE" -eq 0 && "$CURRENT" == "$TAG" && -x "${BIN_DIR}/streamtube" ]]; then
+    echo "Stream Tube is already up to date (${TAG}). Use --force to reinstall."
+    exit 0
+fi
+
+TAR_NAME="$(jq -r '.assets[] | select(.name | test("linux-x86_64\\.tar\\.gz$")) | .name' <<< "$REL_JSON" | head -n 1)"
+TAR_URL="$(jq -r --arg n "$TAR_NAME" '.assets[] | select(.name == $n) | .browser_download_url' <<< "$REL_JSON" | head -n 1)"
+SUM_URL="$(jq -r '.assets[] | select(.name == "SHA256SUMS.txt") | .browser_download_url' <<< "$REL_JSON" | head -n 1)"
+
+if [[ -z "$TAR_NAME" || -z "$TAR_URL" ]]; then
+    echo "Error: no linux-x86_64.tar.gz asset found in release ${TAG}." >&2
+    exit 1
+fi
+
+TMP_DIR="$(mktemp -d)"
+trap 'rm -rf "$TMP_DIR"' EXIT
+
+echo "Updating Stream Tube: ${CURRENT} -> ${TAG}"
+curl -fL --progress-bar "$TAR_URL" -o "${TMP_DIR}/${TAR_NAME}"
+
+if [[ -n "$SUM_URL" ]]; then
+    curl -fsSL "$SUM_URL" -o "${TMP_DIR}/SHA256SUMS.txt"
+    EXPECTED="$(awk -v f="$TAR_NAME" '$2 == f {print $1}' "${TMP_DIR}/SHA256SUMS.txt")"
+    if [[ -z "$EXPECTED" ]]; then
+        echo "Error: ${TAR_NAME} not listed in SHA256SUMS.txt" >&2
+        exit 1
+    fi
+    echo "Verifying SHA-256 checksum..."
+    (cd "$TMP_DIR" && printf '%s  %s\n' "$EXPECTED" "$TAR_NAME" | sha256sum -c -)
+else
+    echo "Warning: SHA256SUMS.txt not found in release ${TAG}; skipping checksum verification." >&2
+fi
+
+tar -xzf "${TMP_DIR}/${TAR_NAME}" -C "$TMP_DIR"
+SRC_DIR="$(find "$TMP_DIR" -mindepth 1 -maxdepth 1 -type d | head -n 1)"
+if [[ -z "$SRC_DIR" || ! -f "${SRC_DIR}/streamtube" ]]; then
+    echo "Error: unexpected archive layout (missing streamtube binary)." >&2
+    exit 1
+fi
+
+mkdir -p "$BIN_DIR" "$APPS_DIR" "$ICONS_DIR" "$STATE_DIR"
+
+# Atomic replace avoids ETXTBSY if Stream Tube is currently running.
+STAGE_BIN="$(mktemp "${BIN_DIR}/.streamtube.XXXXXX")"
+install -m 755 "${SRC_DIR}/streamtube" "$STAGE_BIN"
+mv -f "$STAGE_BIN" "${BIN_DIR}/streamtube"
+
+if [[ -f "${SRC_DIR}/streamtube.png" ]]; then
+    install -m 644 "${SRC_DIR}/streamtube.png" "${ICONS_DIR}/streamtube.png"
+fi
+
+if [[ -f "${SRC_DIR}/streamtube.desktop" ]]; then
+    sed "s|^Exec=.*|Exec=${BIN_DIR}/streamtube %u|" "${SRC_DIR}/streamtube.desktop" > "${APPS_DIR}/streamtube.desktop"
+fi
+
+printf '%s\n' "$TAG" > "$VERSION_FILE"
+
+command -v update-desktop-database >/dev/null 2>&1 && update-desktop-database "$APPS_DIR" 2>/dev/null || true
+command -v gtk-update-icon-cache >/dev/null 2>&1 && gtk-update-icon-cache -f -t "${DATA_DIR}/icons/hicolor" 2>/dev/null || true
+command -v xdg-mime >/dev/null 2>&1 && xdg-mime default streamtube.desktop x-scheme-handler/streamtube 2>/dev/null || true
+
+echo "Stream Tube ${TAG} installed to ${BIN_DIR}/streamtube."
+if pgrep -x streamtube >/dev/null 2>&1; then
+    echo "Note: Stream Tube is currently running — close and reopen it to use ${TAG}."
+fi

@@ -2,6 +2,13 @@
 
 Every system change, config edit, package install, and fix. Most recent first.
 
+## 2026-12-07
+
+| Time | What | Why | Files Touched |
+|------|------|-----|---------------|
+| 21:31 | Completed full CachyOS + AUR system upgrade (`paru -Syu`) and rebooted onto `7.3.8-1-cachyos` | Upgraded 416 repo + 4 AUR packages (including `linux-cachyos 7.3.8-1`, `linux-cachyos-lts 6.18.67-1`, `noctalia 5.6.0-2.1`, `hyprland 0.57.2-3.1`, `mesa 26.3.1-5`, `rocm 10.2`, `yt-dlp 2026.12.06`, `ffmpeg 9.1`, `zen-browser-bin 1.25.1b`). Post-reboot verification: 0 Hyprland config errors, 0 failed systemd system/user units, 0 AUR updates remaining, and all `streamtube` shared libs resolved. | System packages, `~/.gemini/antigravity-cli/skills/system-personalization/{SKILL.md,references/changelog.md}` |
+| 18:10 | Added universal `streamtube-update` script (`core/.local/bin/`) and updated Stream Tube to `v1.0.6` | Created `~/dev/dotfiles/core/.local/bin/streamtube-update` (symlinked to `~/.local/bin/streamtube-update`) to fetch the latest `Avaneesh-Inamdar/Stream-Tube-Desktop` Linux x86_64 release, verify `SHA256SUMS.txt`, atomically replace `~/.local/bin/streamtube` (safe while running), update `.desktop`/icon/MIME handler, and track version in `~/.local/share/StreamTube/.installed-version`. Ran it to upgrade Stream Tube from `v1.0.5` to `v1.0.6` and verified idempotency + shared libraries. | `~/dev/dotfiles/core/.local/bin/streamtube-update`, `~/.local/bin/streamtube-update`, `~/.local/bin/streamtube`, `~/.local/share/applications/streamtube.desktop`, `~/.local/share/icons/hicolor/256x256/apps/streamtube.png`, `~/.gemini/antigravity-cli/skills/system-personalization/references/changelog.md` |
+
 ## 2026-12-05
 
 | Time | What | Why | Files Touched |
